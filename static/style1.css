@@ -1,0 +1,127 @@
+:root {
+    --primary: #6366f1;
+    --bg: #f5f5f7;
+    --card-white: #ffffff;
+    --text-dark: #1d1d1f;
+    --text-gray: #86868b;
+    --radius: 18px;
+}
+
+body {
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh;
+}
+
+.app-shell { width: 100%; max-width: 400px; padding: 20px; box-sizing: border-box; }
+.app-container {
+    background: var(--card-white); border-radius: 30px; padding: 35px 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+}
+
+.main-header { text-align: center; margin-bottom: 25px; }
+.brand-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; }
+.main-header h1 { margin: 0; font-size: 1.6rem; }
+.main-header p { margin: 5px 0 0; color: var(--text-gray); font-size: 0.9rem; }
+
+/* 導覽切換 */
+.nav-pills { display: flex; background: #eee; border-radius: 12px; padding: 4px; margin-bottom: 25px; }
+.pill { flex: 1; border: none; background: none; padding: 10px; border-radius: 9px; cursor: pointer; font-weight: 600; color: var(--text-gray); }
+.pill.active { background: white; color: var(--text-dark); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+/* 步驟指示 */
+.step-indicator { display: flex; align-items: center; justify-content: center; margin-bottom: 25px; }
+.step-dot { width: 25px; height: 25px; background: #ddd; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: white; }
+.step-dot.active { background: var(--primary); }
+.step-line { width: 40px; height: 2px; background: #ddd; margin: 0 10px; }
+
+/* 擬真信用卡預覽 */
+.credit-card-preview {
+    background: linear-gradient(135deg, #2c3e50, #000000);
+    border-radius: 15px; padding: 20px; color: white; margin-bottom: 25px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+.card-top-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+.chip { width: 40px; height: 30px; background: #d4af37; border-radius: 5px; }
+.accepted-cards { font-size: 1.2rem; display: flex; gap: 8px; opacity: 0.7; }
+.card-num-display { font-size: 1.3rem; letter-spacing: 2px; font-family: 'Courier New', Courier, monospace; margin-bottom: 20px; }
+.card-bottom-info { display: flex; justify-content: space-between; }
+.info-block label { display: block; font-size: 0.6rem; opacity: 0.6; margin-bottom: 2px; }
+.info-block span { font-size: 0.8rem; font-weight: bold; }
+
+/* 輸入框 */
+.input-group { margin-bottom: 20px; }
+.field-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-gray); margin-bottom: 8px; }
+.input-group input { width: 100%; padding: 14px; border: 1.5px solid #e5e5ea; border-radius: 12px; box-sizing: border-box; outline: none; font-size: 1rem; }
+.input-group input:focus { border-color: var(--primary); }
+
+.card-row { display: flex; gap: 8px; }
+.card-row input { text-align: center; padding: 12px 0; }
+.flex-row { display: flex; gap: 15px; }
+
+/* 按鈕 */
+.cta-button { width: 100%; background: var(--primary); color: white; border: none; padding: 16px; border-radius: 15px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.cta-button:hover { opacity: 0.9; transform: translateY(-1px); }
+.back-link { background: none; border: none; color: var(--text-gray); width: 100%; margin-top: 15px; cursor: pointer; }
+
+.quick-access { margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; text-align: center; }
+.demo-btn { background: none; border: 1px solid var(--primary); color: var(--primary); padding: 8px 15px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; }
+
+.hidden { display: none; }
+.form-fade { animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+/* ── 手機、平板────────────────────────────
+   畫面跟著螢幕寬度調整；可以按的東西至少 44–52px 高；輸入框 16px（iPhone 點下去才不會自動放大）。
+   只改樣式，不動頁面的邏輯。 */
+html { -webkit-text-size-adjust: 100%; }
+body {
+    align-items: flex-start;              /* 內容比螢幕長時從上面開始，不要上下置中被切掉 */
+    min-height: 100dvh;
+    box-sizing: border-box;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+             env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.app-shell { max-width: 480px; padding: 16px; }
+.app-container { padding: 26px 20px; border-radius: 24px; }
+@media (max-width: 480px) {
+    /* 手機：用滿整個寬度，不再留一圈背景 */
+    .app-shell { padding: 0; }
+    .app-container { border-radius: 0; padding: 20px 16px; min-height: 100dvh;
+                     box-sizing: border-box; box-shadow: none; }
+}
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+input, select, textarea { font-size: 16px; }
+.cta-button { min-height: 52px; font-size: 1.05rem; }
+.cta-button:active { transform: scale(0.98); }
+@media (hover: none) { .cta-button:hover { opacity: 1; transform: none; } }
+.back-link { min-height: 44px; font-size: 1rem; }
+.pill { min-height: 44px; font-size: 1rem; }
+.demo-btn { min-height: 44px; padding: 10px 18px; }
+.card-row input { min-width: 0; }
+.flex-row > .input-group { flex: 1; min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ── 註冊／登入：欄位下方紅字、顯示密碼、模擬付款提醒、個資同意 ── */
+.field-error { color: #d92d20; font-size: 0.85rem; line-height: 1.4; margin-top: 6px; min-height: 0; }
+.field-error:empty { display: none; }
+.form-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fdecea; }
+.input-group input.invalid, .card-row input.invalid { border-color: #d92d20; background: #fffafa; }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 52px; }
+.pw-toggle {
+    position: absolute; top: 0; right: 0; height: 100%; width: 48px;
+    border: none; background: transparent; color: var(--text-gray); font-size: 1rem; cursor: pointer;
+}
+.pw-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; border-radius: 10px; }
+.sim-notice {
+    margin-bottom: 16px; padding: 12px 14px; border-radius: 12px;
+    background: #fff4e0; border: 1px solid #f1c27d; color: #7a4b00; font-size: 0.9rem; line-height: 1.5;
+}
+.consent {
+    display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 6px;
+    font-size: 0.9rem; line-height: 1.5; color: var(--text-dark); cursor: pointer;
+}
+.consent input { width: 22px; height: 22px; flex: 0 0 auto; margin: 1px 0 0; accent-color: var(--primary); }
+#err-reg-consent { margin: 0 0 14px 32px; }

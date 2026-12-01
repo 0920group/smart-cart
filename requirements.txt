@@ -1,0 +1,31 @@
+# ═══════════════════════════════════════════
+# Smart Cart - Python Dependencies
+# ═══════════════════════════════════════════
+# 安裝方式：
+#   1. 先裝 PyTorch CPU 版：
+#      pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   2. 再裝其餘套件：
+#      pip install -r requirements.txt
+# ═══════════════════════════════════════════
+
+# --- Flask 後端 ---
+flask
+flask-socketio
+
+# --- SocketIO Client (main.py 連線用) ---
+python-socketio[client]
+
+# --- AI 模型 ---
+ultralytics          # YOLOv8
+supervision          # ByteTrack 追蹤器
+faiss-cpu            # FAISS 向量搜尋（CPU 版；GPU 版改裝 faiss-gpu）
+onnxruntime          # DINOv2 ONNX 推理（不需 CUDA）
+
+# --- 影像處理 ---
+opencv-python
+Pillow
+pillow-heif          # HEIC 圖片支援
+numpy
+
+# --- 密碼加密 ---
+bcrypt

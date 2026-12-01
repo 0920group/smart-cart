@@ -1,0 +1,29 @@
+# Smart Cart — Web 後端容器
+# 純 Flask + SocketIO，無 GPU / AI 依賴，任何架構皆可建置（含 Jetson aarch64）
+# 鎖定 Python 3.10.22（測試過的版本）。3.10-slim 是浮動 tag，重建可能拿到不同版本。
+# index digest：sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+FROM python:3.10.22-slim
+
+# 容器 locale 可能是 POSIX；程式的中文訊息在 ASCII stdout 下會拋
+# UnicodeEncodeError 而中斷。明確指定編碼，避免這類無關的崩潰。
+ENV PYTHONIOENCODING=utf-8
+
+# web 曾 segfault（exit 139）卻沒有任何訊息。崩潰時把每個執行緒的 Python stack 印到 stderr
+ENV PYTHONFAULTHANDLER=1
+
+WORKDIR /app
+
+COPY requirements-web.txt .
+RUN pip install --no-cache-dir -r requirements-web.txt
+
+COPY app.py seed_products.py ./
+COPY db/ ./db/
+COPY repositories/ ./repositories/
+COPY templates/ ./templates/
+COPY static/ ./static/
+
+ENV PORT=5000
+EXPOSE 5000
+
+# SECRET_KEY 由 compose / 環境注入；資料庫掛載 volume 以持久化
+CMD ["python", "app.py"]

@@ -1,0 +1,70 @@
+# Smart Cart — web＋vision 部署設定
+# 用法：
+#   cp .env.example .env && 編輯 SECRET_KEY
+#   docker compose up -d --build        # 全套
+#   docker compose up web               # 只起後端（配 simulate.py demo）
+#   docker compose logs -f vision       # 看 AI 端輸出
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      # 對區網開放：展演時由同網域的外部電腦開 http://<jetson-ip>:8090/。
+      # 網頁內嵌的辨識小視窗會到同一個主機的 8080 取畫面，兩個埠要一起開。
+      # 開放之後區網內任何人都連得到 Socket.IO，所以 .env 必須設 AI_TOKEN，
+      # 否則誰都能往當前顧客的購物車塞商品。
+      - "8090:5000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:?請先 cp .env.example .env 並設定 SECRET_KEY}
+      # 兩個容器要拿到同一個金鑰，否則視覺端的商品訊號會被後端拒絕
+      - AI_TOKEN=${AI_TOKEN:-}
+      - FLASK_DEBUG=${FLASK_DEBUG:-0}
+      - SMART_CART_DB=/data/smart_cart.db
+    volumes:
+      - cart-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  vision:
+    build:
+      context: .
+      dockerfile: Dockerfile.vision
+    depends_on:
+      web:
+        condition: service_healthy      # 後端健康才啟動，main.py 不會連線失敗
+    runtime: nvidia                     # A2/B3: nvidia runtime 已註冊且生效
+    ipc: host
+    environment:
+      - SMART_CART_SERVER=http://web:5000
+      - AI_TOKEN=${AI_TOKEN:-}
+      - ORT_PROVIDERS=CUDAExecutionProvider,CPUExecutionProvider   # B2: 預設 CUDA；要試 TRT 再加 TensorrtExecutionProvider, 開頭
+      - ORT_TRT_CACHE=/workspace/artifacts/trt_cache
+    working_dir: /workspace
+    volumes:
+      - .:/workspace                    # 程式、config.yaml、models/、artifacts/ 都從 repo 目錄掛進去
+    devices:
+      # 用 by-id 而不是 video0/video1：節點編號由插入順序決定
+      # 先插 StreamCam 它拿 video0-1、D435 拿 video2-7，反過來插則 video0 變成 D435。
+      # 寫死 video0 的話，換個插入順序或重開機，容器就會靜默拿到錯的相機。
+      # by-id 綁的是 USB 序號，與順序無關。
+      # 相機沒接時這個路徑不存在，compose 會直接失敗——那比拿到錯的相機好。
+      # 結帳相機的 by-id 路徑寫在 .env 的 CHECKOUT_CAMERA（ls /dev/v4l/by-id/ 查，選 -video-index0 那個）
+      - ${CHECKOUT_CAMERA:?請在 .env 設定 CHECKOUT_CAMERA}:/dev/video0
+    device_cgroup_rules:
+      - 'c 81:* rmw'                    # 保留：D435 之後接入會佔新的 video 節點，此規則涵蓋所有 video chardev
+    group_add:
+      - video
+    # A4 註：argus socket 掛載已移除 —— 那是 CSI 相機用的，UVC（StreamCam/D435）不需要
+    ports:
+      - "8080:8080"                     # MJPEG 標註畫面串流（瀏覽器開 http://<jetson-ip>:8080/）
+    command: ["python3", "main.py", "--weights", "models/pt/basket_seg_s_v4_resplit_best.engine", "--source", "0", "--no-show", "--stream-port", "8080"]
+    restart: unless-stopped
+
+volumes:
+  cart-data:

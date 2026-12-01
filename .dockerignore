@@ -1,0 +1,17 @@
+# 排除 build context 重物（磁碟僅剩 2.7G，勿讓 daemon 複製這些）
+.git
+models/
+artifacts/
+products/
+database/
+*.pdf
+*.pt
+*.onnx
+*.onnx.data
+*.pkl
+*.mp4
+*.avi
+__pycache__/
+*.pyc
+.env
+smart_cart.db

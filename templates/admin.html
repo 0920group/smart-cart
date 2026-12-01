@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>後台管理系統</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        .admin-panel { max-width: 900px; margin: 0 auto; padding: 20px; }
+        .section { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; color: #333; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f9fa; font-weight: bold; }
+        
+        .input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        input { padding: 8px; border: 1px solid #ddd; border-radius: 4px; flex: 1; }
+        .btn-add { background: #28a745; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+        .btn-del { background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+        .refresh-btn { float: right; font-size: 0.8em; padding: 5px 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="admin-panel">
+        <header style="text-align: center; margin-bottom: 30px;">
+            <h1>智慧購物車後台</h1>
+            <a href="/">返回首頁</a>
+        </header>
+
+        <div class="section">
+            <h2>
+                會員名單 (User List)
+                <button class="refresh-btn" onclick="loadUsers()">重新整理</button>
+            </h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th width="50">ID</th>
+                        <th>姓名</th>
+                        <th>手機號碼 (帳號)</th>
+                        <th>綁定卡號</th>
+                        <th>註冊時間</th>
+                    </tr>
+                </thead>
+                <tbody id="user-list">
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>商品管理 (Products)</h2>
+            <div class="input-group">
+                <input type="text" id="p-name" placeholder="商品名稱 (如: 可樂)">
+                <input type="number" id="p-price" placeholder="價格">
+                <input type="number" id="p-weight" placeholder="重量(g)">
+                <button class="btn-add" onclick="addProduct()">上架商品</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>名稱</th>
+                        <th>價格</th>
+                        <th>重量</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="product-list">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 注意：如果是用手機連，這邊的 IP 可能要改成電腦的區網 IP (例如 192.168.x.x)
+        const API_URL = "/api"; 
+
+        // 載入會員名單
+        async function loadUsers() {
+            try {
+                const res = await fetch(`${API_URL}/users`);
+                const users = await res.json();
+                const tbody = document.getElementById('user-list');
+                tbody.innerHTML = '';
+                users.forEach(u => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${u.id}</td>
+                            <td>${u.username}</td>
+                            <td style="color:#007bff; font-weight:bold;">${u.phone}</td>
+                            <td>${u.card_last_four || '無'}</td>
+                            <td style="color:#666; font-size:0.9em;">${u.created_at}</td>
+                        </tr>
+                    `;
+                });
+            } catch(e) { console.error("無法載入會員", e); }
+        }
+
+        // 載入商品名單
+        async function loadProducts() {
+            try {
+                const res = await fetch(`${API_URL}/products`);
+                const products = await res.json();
+                const tbody = document.getElementById('product-list');
+                tbody.innerHTML = '';
+                products.forEach(p => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.name}</td>
+                            <td>$${p.price}</td>
+                            <td>${p.weight_g}g</td>
+                            <td><button class="btn-del" onclick="delProduct(${p.id})">下架</button></td>
+                        </tr>
+                    `;
+                });
+            } catch(e) { console.error("無法載入商品", e); }
+        }
+
+        // 上架商品
+        async function addProduct() {
+            const name = document.getElementById('p-name').value;
+            const price = document.getElementById('p-price').value;
+            const weight = document.getElementById('p-weight').value;
+            if(!name || !price || !weight) return alert("請填寫完整資訊");
+
+            await fetch(`${API_URL}/products`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, price, weight_g: weight })
+            });
+            document.getElementById('p-name').value = '';
+            document.getElementById('p-price').value = '';
+            document.getElementById('p-weight').value = '';
+            loadProducts();
+        }
+
+        // 下架商品
+        async function delProduct(id) {
+            if(!confirm("確定下架?")) return;
+            await fetch(`${API_URL}/products/${id}`, { method: 'DELETE' });
+            loadProducts();
+        }
+
+        // 初始化
+        window.onload = function() {
+            loadUsers();
+            loadProducts();
+        }
+    </script>
+</body>
+</html>

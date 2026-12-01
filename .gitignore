@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# 虛擬環境
+venv/
+.venv/
+env/
+
+# 資料庫（執行時自動重建，不需納入版控）
+smart_cart.db
+
+# 環境變數
+.env
+.env.*
+!.env.example
+
+# 系統檔
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# 日誌
+*.log
+
+# AI 模型產生的大型二進位檔
+models/
+artifacts/
+output.mp4
+*.engine
+
+# RealSense 錄製檔（大型二進位，不需納入版控）
+*.bag
+
+database/
+
+# 模型權重（大型二進位）
+best.pt
+
+# 特徵庫二進位（執行時自動重建）
+*.pkl
+
+# Release 附件（下載後解壓用，不進版控）
+*.tar
+SHA256SUMS

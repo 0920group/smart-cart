@@ -1,0 +1,4 @@
+# 僅在需要重新匯出 DINOv2 ONNX 時安裝（開發機用，不進部署容器）
+torch
+torchvision
+timm

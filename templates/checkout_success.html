@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>付款成功 - 智慧購物車</title>
+    <link rel="stylesheet" href="../static/style1.css">
+    <link rel="stylesheet" href="../static/success.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="app-shell">
+    <div class="app-container no-bg">
+        
+        <div class="receipt-card">
+            <div class="success-check-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            
+            <div class="receipt-header">
+                <h2>付款成功</h2>
+                <p>感謝您的消費，請拿取您的商品</p>
+            </div>
+
+            <div class="amount-badge">
+                <small>$</small><span id="final-amount">0</span>
+            </div>
+
+            <div class="receipt-details">
+                <div class="detail-item">
+                    <span class="detail-label">消費會員</span>
+                    <span class="detail-value" id="receipt-user">載入中...</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">支付工具</span>
+                    <span class="detail-value" id="receipt-card">VISA ****</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">交易時間</span>
+                    <span class="detail-value" id="receipt-time">--</span>
+                </div>
+                
+                <div class="receipt-divider"></div>
+                
+                <div class="detail-item status-row">
+                    <span class="detail-label">交易狀態</span>
+                    <span class="detail-value success-text">已完成匯款</span>
+                </div>
+            </div>
+
+            <button class="cta-button" onclick="finishShopping()">
+                完成並返回首頁
+            </button>
+        </div>
+
+        <div class="security-footer">
+            <i class="fas fa-lock"></i> 安全加密交易處理
+        </div>
+    </div>
+</div>
+
+<script src="../static/success.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# 逐字複製自 ultralytics 8.4.49 的內建預設檔：
+#   /home/user01/.local/lib/python3.10/site-packages/ultralytics/cfg/trackers/botsort.yaml
+# 原始檔 sha256: 9faa60f695052a817528795178ab7fd1ddd5760e3dbf9a8e1da6a6956ad63708
+# 複製進 repo 的目的是把追蹤器設定納入版控：套件升級或重裝都不會再靜默改變
+# 這些值。以下參數值一個都沒有改動；除了這段檔頭註解之外，內容與原始檔相同。
+# follow/perception.py 以相對於模組檔案的路徑讀取這一份。
+# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+
+# BoT-SORT tracker defaults for mode="track"
+# Docs: https://docs.ultralytics.com/modes/track/
+
+tracker_type: botsort # (str) Tracker backend: botsort|bytetrack; choose botsort to enable BoT-SORT features
+track_high_thresh: 0.25 # (float) First-stage match threshold; raise for cleaner tracks, lower to keep more
+track_low_thresh: 0.1 # (float) Second-stage threshold for low-score matches; balances recovery vs drift
+new_track_thresh: 0.25 # (float) Start a new track if no match ≥ this; higher reduces false tracks
+track_buffer: 30 # (int) Frames to keep lost tracks alive; higher handles occlusion, increases ID switches risk
+match_thresh: 0.8 # (float) Association similarity threshold (IoU/cost); tune with detector quality
+fuse_score: True # (bool) Fuse detection score with motion/IoU for matching; stabilizes weak detections
+
+# BoT-SORT specifics
+gmc_method: sparseOptFlow # (str) Global motion compensation: sparseOptFlow|orb|sift|ecc|none; helps moving camera scenes
+
+# ReID model related thresh
+proximity_thresh: 0.5 # (float) Min IoU to consider tracks proximate for ReID; higher is stricter
+appearance_thresh: 0.8 # (float) Min appearance similarity for ReID; raise to avoid identity swaps
+with_reid: False # (bool) Enable ReID model use; needs extra model and compute
+model: auto # (str) ReID model name/path; "auto" uses detector features if available

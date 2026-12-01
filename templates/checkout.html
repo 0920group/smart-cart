@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>結帳確認 - 智慧購物車</title>
+    <link rel="stylesheet" href="../static/style1.css">
+    <link rel="stylesheet" href="../static/checkout.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="app-shell">
+    <div class="app-container">
+        <header class="main-header checkout-header">
+            <h1><i class="fas fa-file-invoice-dollar"></i> 訂單結帳</h1>
+            <p>請確認您的購買項目與支付資訊</p>
+        </header>
+
+        <div class="checkout-card">
+            <div class="user-info-row">
+                <span class="label">購買會員：</span>
+                <span id="checkout-name" class="value">載入中...</span>
+            </div>
+
+            <!-- 多收的商品在這裡最後一次被發現的機會 -->
+            <p class="checkout-confirm-note"><i class="fas fa-circle-info"></i> 請確認以下商品和數量都和籃子裡的一樣；有多出來的，請返回購物車刪除。</p>
+
+            <table class="checkout-table">
+                <thead>
+                    <tr>
+                        <th>商品明細</th>
+                        <th class="text-center">數量</th>
+                        <th class="text-right">小計</th>
+                    </tr>
+                </thead>
+                <tbody id="checkout-list-body">
+                    </tbody>
+            </table>
+
+            <div class="total-summary">
+                <span class="total-label">應付總額</span>
+                <span class="total-amount">$<span id="checkout-total">0</span></span>
+            </div>
+
+            <div class="payment-confirmation">
+                <div class="pay-icon"><i class="fas fa-credit-card"></i></div>
+                <div class="pay-details">
+                    <div class="pay-label">預設付款方式</div>
+                    <div id="display-card-info" class="pay-value">VISA **** 0000</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-area">
+            <button id="btn-pay" class="cta-button" onclick="handleConfirmPayment()">
+                立即扣款付款 <i class="fas fa-chevron-right"></i>
+            </button>
+            <button class="back-link" onclick="window.location.href='/dashboard'">
+                返回購物車修改
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="../static/script.js"></script>
+<script src="../static/checkout.js"></script>
+</body>
+</html>

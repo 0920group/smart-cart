@@ -1,0 +1,235 @@
+/* 會員狀態卡片 */
+.status-card {
+    background: #f8f9fa;
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #e5e5ea;
+}
+
+.avatar-icon { font-size: 2rem; color: #6366f1; margin-right: 12px; }
+.name-text { font-weight: 700; color: #1d1d1f; font-size: 1rem; }
+.member-rank { font-size: 0.7rem; color: #86868b; }
+
+.card-tag {
+    background: #1d1d1f;
+    color: #fff;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1px;
+}
+
+/* AI 辨識面板：樣式在 ai_panel.css */
+
+/* 動態日誌 */
+.section-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #86868b;
+    margin-bottom: 12px;
+    padding-left: 5px;
+}
+
+.log-container {
+    max-height: 110px;
+    overflow-y: auto;
+    margin-bottom: 25px;
+    border-left: 3px solid #6366f1;
+    padding-left: 15px;
+    background: #fdfdfd;
+}
+
+.log-item { margin-bottom: 8px; font-size: 0.85rem; animation: fadeIn 0.3s ease; }
+.log-add { color: #28a745; font-weight: bold; }
+.log-remove { color: #ff3b30; font-weight: bold; }
+.log-manual { color: #007aff; font-weight: bold; }
+.log-placeholder { color: #bbb; font-size: 0.8rem; font-style: italic; }
+
+/* 表格樣式 */
+.table-wrapper { margin-bottom: 30px; }
+.cart-table { width: 100%; border-collapse: collapse; }
+.cart-table th { text-align: left; font-size: 0.75rem; color: #86868b; border-bottom: 1px solid #f2f2f7; padding-bottom: 10px; }
+.cart-table td { padding: 12px 0; border-bottom: 1px solid #f9f9fb; }
+.product-thumb { width: 45px; height: 45px; object-fit: cover; border-radius: 8px; background: #f2f2f7; }
+
+/* 底部結帳區 */
+.footer-sticky { border-top: 1px solid #f2f2f7; padding-top: 20px; }
+.total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.total-label { color: #86868b; font-weight: 500; }
+.total-price { font-size: 1.8rem; font-weight: 800; color: #1d1d1f; }
+/* 購物清單移除按鈕 */
+.remove-item-btn {
+    margin-left: 8px;
+    border: none;
+    background: #ffe3e3;
+    color: #e03131;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    line-height: 1;
+    font-size: 14px;
+    cursor: pointer;
+    vertical-align: middle;
+}
+.remove-item-btn:hover { background: #e03131; color: #fff; }
+
+/* 需要顧客回答的提示 */
+.ai-prompt {
+    margin-top: 6px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #1c7ed6;
+    color: #fff;
+    font-size: 13px;
+}
+.ai-prompt-actions { margin-top: 6px; display: flex; gap: 6px; }
+.ai-prompt-actions button {
+    border: none;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 13px;
+    cursor: pointer;
+}
+.ai-prompt-actions .primary { background: #fff; color: #1c7ed6; font-weight: bold; }
+.ai-prompt-actions .secondary { background: transparent; color: #fff; border: 1px solid #fff; }
+
+/* 不購買，離開。次要動作，不要和結帳搶視線 */
+.exit-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid #999;
+    border-radius: 8px;
+    color: #555;
+    font-size: 15px;
+    cursor: pointer;
+}
+.exit-btn:hover { background: #f2f2f2; }
+
+/* ── 手機、平板──────────────────────────────────────────────────────
+   手機：單欄，總計和結帳按鈕固定在畫面底部；提示從畫面底部滑出，捲到哪裡都看得到。
+   平板（768px 以上）：左欄 AI 辨識畫面，右欄動態、清單、結帳。 */
+.dashboard-shell { max-width: 480px; }
+@media (min-width: 768px) {
+    .dashboard-shell { max-width: 1100px; }
+    .dashboard-shell .app-container {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+    }
+    .dash-side { position: sticky; top: 16px; }
+}
+.dash-main, .dash-side { min-width: 0; }
+
+/* 總計＋結帳：手機固定在畫面底部 */
+.footer-sticky {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: #fff;
+    margin: 0 -20px;
+    padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -8px 18px rgba(0, 0, 0, 0.06);
+}
+@media (max-width: 480px) { .footer-sticky { margin: 0 -16px; padding-left: 16px; padding-right: 16px; } }
+@media (min-width: 768px) { .footer-sticky { position: static; margin: 0; padding: 20px 0 0; box-shadow: none; } }
+.total-row { margin-bottom: 12px; }
+.exit-btn { min-height: 48px; font-size: 1rem; border-radius: 12px; }
+
+/* 購物清單：刪除鈕放大到手指按得到 */
+.cart-table td { vertical-align: middle; font-size: 0.95rem; }
+.cart-table td.text-right { white-space: nowrap; }
+.remove-item-btn { width: 36px; height: 36px; font-size: 20px; margin-left: 10px; }
+.log-container { max-height: 140px; }
+
+/* 需要顧客回答的提示：固定在畫面底部，字和按鈕放大 */
+#ai-prompts {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+#ai-prompts:empty { display: none; }
+.ai-prompt {
+    pointer-events: auto;
+    margin-top: 0;
+    padding: 16px;
+    border-radius: 16px;
+    font-size: 16px;
+    line-height: 1.5;
+    box-shadow: 0 -4px 28px rgba(0, 0, 0, 0.28);
+    animation: promptIn 0.25s ease;
+}
+@keyframes promptIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.ai-prompt select {
+    width: 100%;
+    min-height: 48px;
+    margin-top: 10px !important;
+    padding: 0 12px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    color: #1d1d1f;
+    background: #fff;
+}
+.ai-prompt-actions { margin-top: 12px; gap: 10px; }
+.ai-prompt-actions button {
+    flex: 1;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-size: 16px;
+}
+.cart-table .text-right { text-align: right; }
+.user-pill { display: flex; align-items: center; min-width: 0; }
+
+/* 加入商品的短暫通知：畫面上方、約 3 秒 */
+#toast-box {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 0;
+    right: 0;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    pointer-events: none;
+}
+.toast {
+    max-width: 480px;
+    padding: 12px 18px;
+    border-radius: 14px;
+    background: #1f7a45;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    animation: toastIn 0.25s ease;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+.toast.leaving { opacity: 0; transform: translateY(-8px); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+
+/* 剛加入的那一列閃一下 */
+.cart-table tr.row-flash td { animation: rowFlash 2.2s ease; }
+@keyframes rowFlash { 0%, 35% { background: #dff5e6; } 100% { background: transparent; } }
+/* 手機：捲到剛加入的那一列時，留出底部固定結帳區的高度，不要被擋住 */
+@media (max-width: 767px) { .cart-table tr { scroll-margin-bottom: 220px; } }

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>購物中 - 智慧購物車</title>
+    <link rel="stylesheet" href="../static/style1.css">
+    <link rel="stylesheet" href="../static/dashboard.css">
+    <link rel="stylesheet" href="../static/ai_panel.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="app-shell dashboard-shell">
+    <div class="app-container">
+      <!-- 平板以上分兩欄（左：會員＋AI 辨識；右：動態、清單、結帳），手機維持單欄 -->
+      <div class="dash-main">
+        <div class="status-card">
+            <div class="user-pill">
+                <div class="avatar-icon"><i class="fas fa-user-circle"></i></div>
+                <div class="user-info">
+                    <div id="user-name" class="name-text">載入中...</div>
+                    <div class="member-rank">Premium Member</div>
+                </div>
+            </div>
+            <div id="user-card-tag" class="card-tag">VISA ****</div>
+        </div>
+
+        <!-- 畫面為主：即時畫面當主角，狀態和最近加入的商品疊在畫面上。
+             id（ai-stream、ai-product-name、conf-score、ai-notice、ai-prompts）由 dashboard.js 更新，不要改名 -->
+        <div class="ai-panel v-hero">
+            <div class="ai-view">
+                <div class="ai-view-offline"><i class="fas fa-video-slash"></i><span>辨識畫面未連線</span></div>
+                <img id="ai-stream" alt="AI 辨識即時畫面">
+                <span class="ai-live">辨識中</span>
+                <div class="ai-last">
+                    <div class="ai-last-text">
+                        <div class="ai-last-label">最近加入</div>
+                        <div id="ai-product-name">等待偵測...</div>
+                    </div>
+                    <span id="conf-score">0%</span>
+                </div>
+            </div>
+            <!-- 被後端拒絕的訊號要讓顧客看見原因，否則商品名閃過去卻沒進購物車 -->
+            <div id="ai-notice" style="display:none"></div>
+            <!-- 需要顧客回答的提示（取出、無法辨識），一件商品一個；樣式固定在畫面底部 -->
+            <div id="ai-prompts"></div>
+        </div>
+      </div>
+
+      <div class="dash-side">
+        <div class="section-label">即時動態</div>
+        <div id="activity-log" class="log-container">
+            <div class="log-placeholder">系統就緒，請將商品放入車內...</div>
+        </div>
+
+        <div class="section-label">目前清單</div>
+        <div class="table-wrapper">
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>圖片</th>
+                        <th>品名</th>
+                        <th>數量</th>
+                        <th class="text-right">小計</th>
+                    </tr>
+                </thead>
+                <tbody id="cart-list-body">
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="footer-sticky">
+            <div class="total-row">
+                <span class="total-label">總計金額</span>
+                <span class="total-price">$<span id="total-price">0</span></span>
+            </div>
+            <button class="cta-button checkout-btn" onclick="goToCheckout()">
+                確認結帳 <i class="fas fa-credit-card"></i>
+            </button>
+            <!-- 不購買直接結束這次購物；購物車還有商品時後端會擋下 -->
+            <button class="exit-btn" onclick="exitWithoutPurchase()">
+                不購買，離開
+            </button>
+        </div>
+      </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="../static/script.js"></script>
+<script src="../static/dashboard.js"></script>
+</body>
+</html>

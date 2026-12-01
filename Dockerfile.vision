@@ -1,0 +1,14 @@
+# Smart Cart — AI 視覺端容器（定稿版）
+# 基底已含 torch / ultralytics / onnxruntime-gpu / opencv-headless（B1/B2 確認）
+# 只補裝缺少的四個套件，建成固定 image 避免每次啟動重新下載（磁碟僅剩 2.6G，--no-cache-dir 必要）
+FROM ultralytics/ultralytics:latest-jetson-jetpack6
+
+COPY requirements-vision.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements-vision.txt && rm /tmp/requirements-vision.txt
+
+# 容器 locale 可能是 POSIX；程式的中文訊息在 ASCII stdout 下會拋
+# UnicodeEncodeError 而中斷。明確指定編碼，避免這類無關的崩潰。
+ENV PYTHONIOENCODING=utf-8
+
+WORKDIR /workspace
+CMD ["python3", "main.py", "--source", "0", "--no-show"]

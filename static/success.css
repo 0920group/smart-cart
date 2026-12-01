@@ -1,0 +1,100 @@
+/* 容器調整 */
+.no-bg {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* 收據主卡片 */
+.receipt-card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 40px 25px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+    animation: slideUp 0.6s ease-out;
+}
+
+/* 成功打勾動畫 */
+.success-check-icon {
+    width: 70px;
+    height: 70px;
+    background: #34c759;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin: 0 auto 20px;
+    box-shadow: 0 10px 20px rgba(52, 199, 89, 0.2);
+}
+
+.receipt-header h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    color: #1d1d1f;
+}
+
+.receipt-header p {
+    color: #86868b;
+    font-size: 0.95rem;
+    margin-top: 8px;
+}
+
+/* 金額顯示區 */
+.amount-badge {
+    font-size: 2.8rem;
+    font-weight: 800;
+    color: #1d1d1f;
+    margin: 25px 0;
+}
+
+.amount-badge small {
+    font-size: 1.4rem;
+    margin-right: 5px;
+    font-weight: 600;
+}
+
+/* 明細列表 */
+.receipt-details {
+    text-align: left;
+    background: #f5f5f7;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+}
+
+.detail-item:last-child { margin-bottom: 0; }
+.detail-label { color: #86868b; }
+.detail-value { color: #1d1d1f; font-weight: 600; }
+
+.receipt-divider {
+    border-top: 1px dashed #d2d2d7;
+    margin: 15px 0;
+}
+
+.success-text {
+    color: #34c759;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.security-footer {
+    text-align: center;
+    color: #86868b;
+    font-size: 0.85rem;
+    margin-top: 35px;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}

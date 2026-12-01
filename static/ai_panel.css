@@ -1,0 +1,134 @@
+/* AI 辨識面板
+   程式只靠 id 更新：#ai-product-name、#conf-score、#ai-notice、#ai-stream、#ai-prompts，
+   這些 id 都保留，JavaScript 不用改。
+   .v-hero 畫面為主：即時畫面當主角，狀態和最近加入的商品疊在畫面上 */
+
+.ai-panel {
+    --panel-bg: #ffffff;
+    --panel-line: #e5e5ea;
+    --live: #22a35a;
+    --muted: #86868b;
+    --ink: #1d1d1f;
+    --accent: #6366f1;
+    margin-bottom: 22px;
+}
+
+/* 即時畫面：圖片在上，下面墊一層「未連線」；圖片載不到時 JS 會把它藏起來，底下那層就露出來 */
+.ai-view {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #eef0f3;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--panel-line);
+}
+.ai-view img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    z-index: 1;
+}
+.ai-view-offline {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 12px;
+}
+.ai-view-offline i { font-size: 1.6rem; opacity: 0.6; }
+
+.ai-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+.ai-live::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 0 rgba(34, 163, 90, 0.6);
+    animation: aiPulse 1.8s ease-out infinite;
+}
+@keyframes aiPulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 163, 90, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(34, 163, 90, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 163, 90, 0); }
+}
+
+.ai-last-label { font-size: 0.72rem; letter-spacing: 0.4px; }
+#ai-product-name {
+    margin: 0;
+    min-height: 0;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+#conf-score {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 2px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+/* 商品被後端擋下的原因（未登入、結帳中…）：琥珀色橫條 */
+#ai-notice {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fff4e0;
+    color: #7a4b00;
+    border: 1px solid #f1c27d;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+/* ── A 畫面為主 ── */
+.v-hero .ai-view { aspect-ratio: 4 / 3; }
+@media (min-width: 768px) { .v-hero .ai-view { aspect-ratio: 16 / 11; } }
+.v-hero .ai-live {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+}
+.v-hero .ai-last {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 28px 14px 12px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+    color: #fff;
+}
+.v-hero .ai-last-text { flex: 1; min-width: 0; }
+.v-hero .ai-last-label { color: rgba(255, 255, 255, 0.75); }
+.v-hero #ai-product-name { font-size: 1.35rem; line-height: 1.25; color: #fff; }
+.v-hero #conf-score { background: rgba(255, 255, 255, 0.2); color: #fff; margin-bottom: 3px; }
+
+@media (prefers-reduced-motion: reduce) { .ai-live::before { animation: none; } }

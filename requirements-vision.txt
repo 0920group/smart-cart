@@ -1,0 +1,10 @@
+# AI 視覺端（main.py）— 於 ultralytics/ultralytics:latest-jetson-jetpack6 內補裝
+#
+# ⚠ 基底映像「已內建」以下套件，絕對不要重複安裝：
+#   onnxruntime-gpu 1.23（裝 CPU 版 onnxruntime 會覆蓋掉 GPU provider！）
+#   torch / torchvision / ultralytics / opencv-python-headless / pillow / numpy
+numpy<2                 # 基底映像的 onnxruntime-gpu/torch 是 NumPy 1.x 編譯，嚴禁升級
+supervision<0.30        # ByteTrack 於 0.30 移除，遷移前釘死（image 未內建，B1 已確認）
+faiss-cpu               # 199 筆向量 CPU 檢索即可
+python-socketio[client] # main.py → app.py 的 SocketIO 通道
+pillow-heif             # 僅 --build-library 讀 HEIC 訓練圖時需要

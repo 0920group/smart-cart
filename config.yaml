@@ -1,0 +1,143 @@
+# Smart Cart 結帳管線 — 商品辨識設定
+#
+# 這個檔案是路徑、門檻、模型選擇的唯一來源；程式碼裡不寫死這些值。
+# 每一項都可以用環境變數覆寫（欄位旁註記變數名），同一個容器 image 不重建就能改參數。
+# 改完執行 docker compose restart vision 生效。
+#
+# preprocess 這一組會被寫進特徵庫的中繼資料當指紋。建庫與查詢的指紋不一致時會明確報錯——
+# 前處理不一致不會讓程式出錯，只會讓準確率默默變差，所以要擋下來。
+
+paths:
+  gallery_root: products                      # RECOG_GALLERY_ROOT   商品參考照
+  cart_data_root: /home/user01/project/cart_eval   # RECOG_CART_DATA_ROOT  評估用資料（執行購物車不需要）
+  features: artifacts/features/features.pkl   # RECOG_FEATURES       商品特徵庫
+  eval_output_root: artifacts/eval            # RECOG_EVAL_OUT
+
+backbone:
+  name: dinov2                                # RECOG_BACKBONE       dinov2 | dinov3
+  size: base                                  # RECOG_BACKBONE_SIZE  small | base | large | giant
+  # DINOv2-base 主幹（不訓練）＋我們訓練的特徵層，合併成一個 ONNX。
+  # 換成純 DINOv2：onnx 改成 dinov2_base.onnx、embed_head.version 改成 none，並重建特徵庫
+  # （啟動時的特徵庫檢查會擋下只改一半的情況）
+  onnx: models/onnx/dinov2_base_head_run2_cap025_ep10.onnx   # RECOG_ONNX
+  input_size: 224                             # 匯出時就固定在 ONNX 圖裡，改這裡要一併重匯出
+
+embed_head:
+  version: run2_cap025_ep10                   # 特徵層版本；none＝只用 DINOv2 主幹
+
+preprocess:
+  pad_to_square: true                         # RECOG_PAD
+  pad_color: [255, 255, 255]
+  # 去背 PNG 的透明像素在轉成 RGB 後是黑色，但補邊是白色，同一張圖會變成黑底配白邊。
+  # pad_color：把透明處合成成和補邊相同的顏色（白底）；black：保留黑底。
+  # 兩者準確率相當，選白底讓參考照和補邊一致。改了要重建特徵庫
+  alpha_background: pad_color                 # RECOG_ALPHA_BG   black | pad_color
+  clahe: true                                 # RECOG_CLAHE      局部對比增強，降低光線差異的影響
+  clahe_clip_limit: 2.0
+  clahe_tile_grid: 8
+  patch_mean: false                           # CLS+patch 平均；需要重匯出 ONNX 才能開
+  query_tta: false                            # RECOG_QUERY_TTA  查詢端 TTA，預設關
+  build_tta: []                               # 建庫端擴增：brightness / contrast / flip / rotate
+
+retrieval:
+  top_k: 20                                   # RECOG_TOP_K
+  aggregate: max                              # 同商品多張參考照取最高分
+  threshold: 0.72                             # RECOG_THRESHOLD  最高分低於這個值就不採信。調低會多認出商品，但也更容易把商品庫外的東西加進來
+  margin: 0.0                                 # RECOG_MARGIN     第一名與第二名商品的分數差下限
+
+evaluate:
+  recall_at: [1, 5]
+  map_at: 20
+  negative_dirname: _negative
+  batch_size: 32                              # RECOG_BATCH
+
+# 裁切品質閘：推論前的數值檢查，決定哪些偵測值得花一次特徵推論。
+# 評估工具和現場程式共用這組值，評估量到的才是現場跑的同一套系統。
+detect:
+  yolo_weights: basket_seg_s_v4_resplit_best.pt   # RECOG_YOLO。實際執行的是 docker-compose.yml 裡 --weights 指定的同名 .engine
+  min_crop_px: 96                             # 裁切短邊下限；224 輸入下 30px 的框等於放大 7 倍，特徵不可靠
+  edge_margin_px: 8                           # 距畫面邊緣這麼近視為可能被切掉
+  # 斜俯拍時畫面上緣是籃子遠端，高瓶子超出上緣不代表商品在籃外，所以上緣不算。
+  # 代價：瓶頂被切掉時有些瓶子會彼此看起來很像，由投票把關。要四邊都算就加回 top
+  edge_sides: [left, right, bottom]           # 哪幾邊貼著算 at_edge
+  min_det_confidence: 0.50                    # RECOG_MIN_CONF
+  min_sharpness: 0.0                          # Laplacian 變異數下限；0 = 停用
+  crop_padding: 0.08                          # bbox 外擴比例，保留一點邊緣脈絡
+  # 偵測結果依類別分流。true 時權重必須有 hand、product 兩類，只有 product 進追蹤與辨識，
+  # NMS 分類別（手拿著商品時兩個框大量重疊，不分類別會刪掉其中一個）；
+  # false 時不分流（NMS 不分類別），給沒有 hand 類別的舊權重用。RECOG_CLASS_SPLIT=1 可覆寫
+  class_split: true
+
+# 即時相機要求的解析度與幀率（播放影片時不套用）。辨識參數是在 720p@30 下校正的；
+# min_crop_px、edge_margin_px 是絕對像素，換解析度要重新校正。
+camera:
+  width: 1280
+  height: 720
+  fps: 30
+
+# 籃框與籃底的 ROI，放置確認用。由 tools/calibrate_roi.py 寫入，不要手改座標：
+# rim、floor 各 4 點，順序遠左、遠右、近右、近左，座標正規化到 0–1。
+# 沒有 rim／floor 代表還沒校正，系統照舊執行，只是放置確認不能啟用。
+# 換場地、移動相機或籃子之後都要重新對位或校正（見 docs/setup/CALIBRATION.md）。
+basket_roi:
+  rim: [[0.31250, 0.28333], [0.82656, 0.28889], [0.89844, 0.78611], [0.25156, 0.80139]]
+  floor: [[0.35156, 0.55694], [0.73672, 0.55556], [0.78125, 0.87917], [0.34375, 0.88194]]
+  reference_image: <AGX_DATA>/roi/ref_20261020.png
+  calibrated_at: '2026-10-20 15:38:37'
+  resolution: [1280, 720]
+  max_shift_px: 15                             # 未校正。籃子偏移檢查的容許像素（目前未使用）
+
+# 放置確認與取出提示的參數（recognition/placement.py、recognition/placement_fsm.py）。
+# 標「未校正」的是合理的預設值，沒有用量測資料調整過。幀數都以 30 fps 計。
+placement:
+  enabled: true                               # RECOG_PLACEMENT。商品放下、手離開後才加入購物車；沒有 basket_roi 或 class_split 關閉時自動關閉
+  rim_inside_min: 0.5                         # 商品 mask 至少這個比例在籃框內，算進入籃子（0.35–0.65 結果相同）
+  contact_dilate_frac: 0.015                  # 手部 mask 膨脹量，畫面對角線的比例（720p 約 22 px）
+  contact_min: 0.02                           # 未校正。接觸比例（重疊面積 ÷ 商品面積）超過這個值算碰到手
+  release_frames: 15                          # 連續這麼多幀沒碰到手才算放手（約 0.5 秒）。太短會在手還沒放開時就判斷，容易重複或加錯
+  still_frac: 0.02                            # 位移小於畫面對角線的這個比例算靜止
+  floor_inside_min: 0.7                       # 未使用：放下只看商品接地點是否在籃底，不看整個 mask
+  occlusion_max: 0.3                          # 未校正。手蓋住商品框超過這個比例，這一幀不做判斷
+  removal_contact_frames: 30                  # 未校正。已放下的商品離開籃框前這麼多幀內碰過手，才送取出提示（約 1 秒）
+  removal_grace_frames: 30                    # 未校正。商品被握住時常偵測不到、軌跡直接消失：碰過手後消失的已加入商品，手離開籃框再等這麼多幀沒回來就提示
+  visible_count_gate: true                    # RECOG_VISIBLE_COUNT。同款件數不超過同時看到的件數，翻面、追蹤斷掉時不會多算
+  covisible_frames: 15                        # 未校正。同時看到幾件要連續成立這麼多幀才算數（約 0.5 秒）
+  covisible_overlap: 0.5                      # 未校正。兩個框重疊超過較小框的這個比例，算同一件被拆成兩個框
+  count_release_trusted: true                 # 補送時同時看到幾件只算可信的框：已放好、標籤自己認出來、碰手後外觀確認過。false＝全部都算
+  removal_left_delay_frames: 45               # 未校正。已放好的商品出框後等這麼多幀（約 1.5 秒）才提示；期間放回籃內就當成換位置。0＝立刻提示
+  reappear_check_appearance: true             # 「消失的商品在原位置又出現」還要外觀像（不低於 ID 交換門檻）。避免後面的商品換了新 ID、框剛好重疊，被當成拿走的那件又出現
+  reappear_wait_frames: 15                    # 未校正。新軌跡還沒取樣時最多等幾幀再比外觀
+  manual_keep_on_change: false                # 手動加入的商品外觀大變（例如翻面）時照一般流程重新辨識；重複加入由同款件數判斷擋下
+  left_check_now_visible: true                # 未校正。出框取出提示判斷「同款都看得到」時，這一幀已經有標籤的也算
+  left_wait_voting_frames: 0                  # 出框後等新軌跡投完票再決定要不要提示。開啟時真的拿走會晚 2～3 秒提示，所以關閉。0＝不等
+  vanish_outside_inherited: false             # 接手來的商品也套用「在籃外消失就提示」。開啟時同一件可能跳兩次提示，所以關閉
+  removal_reappear_iou: 0.2                   # 未校正。等待期間新軌跡的框和消失前的框重疊到這個 IoU，算商品又出現（撥動換 ID），不提示
+  placed_leave_contact_frames: 30             # 未校正。已放好的商品出框前這麼多幀內沒碰到籃框內的手，維持已放好（多半是放下一件時被擋住、擠動）。0＝關閉
+  vanish_outside_prompt: true                 # 已加入的商品最後一次看到時在籃框外（例如先放籃旁），消失後送取出提示，不要求碰過手（從籃旁拿走時手在籃框外，碰手算不到）
+  vanish_outside_rim_max: 0.1                 # 未校正。上一項只管整件在籃外（rim ≤ 0.1）；擠出一半被擋住的不算，否則會誤提示
+  vanish_outside_extra_frames: 60             # 未校正。只靠上一項觸發的提示多等 2 秒；期間在原位置附近再出現就不提示
+  vanish_hand_frames: 30                      # 未校正。已放好的商品消失後這麼多幀內，籃框內的手碰到它最後的框，也算碰過手。0＝關閉
+  orphan_prompt: true                         # 未校正。接手購物車商品的軌跡後來認成別的商品時，原商品掛回待認領；同款都看得到算認領，否則手離開籃框、過 grace 後送取出提示。false＝關閉
+  orphan_need_drop: false                     # 待認領的商品只在這次伸手後籃內件數變少時才提示。開啟時會擋掉真的取出，所以關閉
+  vanish_occluded_cover: 0.7                  # 碰手後消失的商品，最後的框被籃內其他商品蓋住 ≥ 0.7 就當成被擋住、不提示。真的取出時蓋住比例通常低於 0.55；樣本少，這個值沒有充分校正
+  vanish_need_drop: false                     # 碰手後消失只在籃內件數變少時才提示。開啟時會擋掉一半以上真的取出，所以關閉
+  removal_recheck_frames: 15                  # 取出提示開著時，每隔這麼多幀把籃內已放好的框各重新辨識一次，這款件數夠就收回提示（誤跳的提示能較快消失）。0＝關閉
+  removal_recheck_hits: 2                     # 未校正。連續幾次重新辨識都夠才收回
+  manual_recent_absorb_frames: 900            # 未校正。認不出來、最像的那款 30 秒內手動加入過，就當成那一件、不再提示（避免顧客被要求重複加入）。代價：30 秒內真的放第二件同款會漏加。0＝關閉
+  manual_recent_groups:                       # 同一組的商品容易互相認錯：剛手動加入其中一款，最像另一款時也當成那一件。代價：期間真的放另一款又認不出來會漏加。[]＝關閉
+    - [Morinaga Milk Caramel Tieguanyin Tea Flavor, Morinaga Milk Caramel]
+
+# 米漿、豆漿的顏色輔助判斷。兩款紙盒版面幾乎相同，檢索的分數差常常只有 0.01–0.1。
+# 第一、二名是這一對時，看商品 mask 內（扣掉手）米橘色的比例：高投米漿、低投豆漿、中間不投票；
+# 外觀確認時顏色明顯是另一款也當成 ID 交換。實測米漿多在 0.26 以上、豆漿最高約 0.16，
+# 只靠檢索時這一對常常投錯，加上顏色後就不會投錯（看不清楚時寧可不投）。RECOG_PAIR_COLOR 可覆寫 enabled
+pair_color:
+  enabled: true
+  warm: rice milk
+  cool: soy milk
+  hue_range: [8, 25]                          # OpenCV HSV 的 H（0–179），米橘色
+  sat_min: 50
+  val_min: 80
+  warm_min: 0.30                              # 米橘色比例 ≥ 這個值投米漿
+  cool_max: 0.15                              # ≤ 這個值投豆漿；中間不投票
+  min_pixels: 400                             # 商品像素太少（大半被擋住）不判斷

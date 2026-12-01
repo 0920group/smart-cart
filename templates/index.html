@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Cart | 智慧會員系統</title>
+    <link rel="stylesheet" href="../static/style1.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<div class="app-shell">
+    <div class="app-container">
+        <header class="main-header">
+            <div class="brand-icon"><i class="fas fa-shopping-cart"></i></div>
+            <h1>Smart Cart</h1>
+            <p>Edge Computing System</p>
+        </header>
+
+        <div class="nav-pills">
+            <button type="button" id="btn-mode-reg" class="pill active" onclick="switchMode('register')">註冊帳號</button>
+            <button type="button" id="btn-mode-login" class="pill" onclick="switchMode('login')">會員登入</button>
+        </div>
+
+        <div id="register-section">
+            <div class="step-indicator">
+                <div class="step-dot active" id="s1">1</div>
+                <div class="step-line"></div>
+                <div class="step-dot" id="s2">2</div>
+            </div>
+
+            <!-- 三個表單都用 <form>，按鍵盤的「前往／Enter」就能送出；錯誤顯示在欄位下方 -->
+            <form id="step-1" class="form-fade" novalidate>
+                <div class="input-group">
+                    <label class="field-label" for="reg-name">暱稱</label>
+                    <input type="text" id="reg-name" placeholder="顯示在購物車上的名字" maxlength="20"
+                           autocomplete="nickname" aria-describedby="err-reg-name">
+                    <div class="field-error" id="err-reg-name"></div>
+                </div>
+                <div class="input-group">
+                    <label class="field-label" for="reg-phone">手機號碼</label>
+                    <input type="tel" id="reg-phone" placeholder="0912345678" maxlength="10"
+                           inputmode="numeric" autocomplete="tel-national" aria-describedby="err-reg-phone">
+                    <div class="field-error" id="err-reg-phone"></div>
+                </div>
+                <div class="input-group">
+                    <label class="field-label" for="reg-password">設定密碼</label>
+                    <div class="pw-wrap">
+                        <input type="password" id="reg-password" placeholder="至少 6 個字元"
+                               autocomplete="new-password" aria-describedby="err-reg-password">
+                        <button type="button" class="pw-toggle" data-target="reg-password" aria-label="顯示密碼"><i class="fas fa-eye"></i></button>
+                    </div>
+                    <div class="field-error" id="err-reg-password"></div>
+                </div>
+                <div class="input-group">
+                    <label class="field-label" for="reg-password2">確認密碼</label>
+                    <div class="pw-wrap">
+                        <input type="password" id="reg-password2" placeholder="再輸入一次密碼"
+                               autocomplete="new-password" aria-describedby="err-reg-password2">
+                        <button type="button" class="pw-toggle" data-target="reg-password2" aria-label="顯示密碼"><i class="fas fa-eye"></i></button>
+                    </div>
+                    <div class="field-error" id="err-reg-password2"></div>
+                </div>
+                <button type="submit" class="cta-button">繼續下一步 <i class="fas fa-arrow-right"></i></button>
+            </form>
+
+            <form id="step-2" class="form-fade hidden" novalidate>
+                <div class="sim-notice"><i class="fas fa-circle-info"></i> 展演用模擬付款，不會真的扣款。<b>請勿輸入真實卡號</b>，系統只保留卡號末四碼，安全碼不會送出。</div>
+                <div class="credit-card-preview">
+                    <div class="card-top-info">
+                        <div class="chip"></div>
+                        <div class="accepted-cards">
+                            <i class="fab fa-cc-visa"></i>
+                            <i class="fab fa-cc-mastercard"></i>
+                            <i class="fab fa-cc-jcb"></i>
+                        </div>
+                    </div>
+                    <div class="card-num-display">•••• •••• •••• ••••</div>
+                    <div class="card-bottom-info">
+                        <div class="info-block">
+                            <label>HOLDER</label>
+                            <span id="preview-name">暱稱</span>
+                        </div>
+                        <div class="info-block">
+                            <label>EXPIRES</label>
+                            <span id="preview-expiry">MM/YY</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 模擬卡：關掉自動填入，避免瀏覽器把真的信用卡帶進來。不要求持卡人姓名（系統用不到），卡片預覽改顯示暱稱 -->
+                <div class="input-group">
+                    <span class="field-label">信用卡卡號（模擬）</span>
+                    <div class="card-row">
+                        <input type="text" id="c1" maxlength="4" placeholder="0000" inputmode="numeric" autocomplete="off" aria-label="卡號第 1 段">
+                        <input type="text" id="c2" maxlength="4" placeholder="0000" inputmode="numeric" autocomplete="off" aria-label="卡號第 2 段">
+                        <input type="text" id="c3" maxlength="4" placeholder="0000" inputmode="numeric" autocomplete="off" aria-label="卡號第 3 段">
+                        <input type="text" id="c4" maxlength="4" placeholder="0000" inputmode="numeric" autocomplete="off" aria-label="卡號第 4 段">
+                    </div>
+                    <div class="field-error" id="err-card"></div>
+                </div>
+
+                <!-- 安全碼加回來，模擬真實綁卡流程。只在網頁檢查格式，不送到伺服器、不儲存 -->
+                <div class="flex-row">
+                    <div class="input-group">
+                        <label class="field-label" for="card-expiry">有效日期</label>
+                        <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" inputmode="numeric"
+                               autocomplete="off" aria-describedby="err-card-expiry">
+                        <div class="field-error" id="err-card-expiry"></div>
+                    </div>
+                    <div class="input-group">
+                        <label class="field-label" for="card-cvv">安全碼（CVV）</label>
+                        <input type="password" id="card-cvv" placeholder="卡片背面 3 碼" maxlength="3" inputmode="numeric"
+                               autocomplete="off" aria-describedby="err-card-cvv">
+                        <div class="field-error" id="err-card-cvv"></div>
+                    </div>
+                </div>
+
+                <label class="consent">
+                    <input type="checkbox" id="reg-consent">
+                    <span>我了解暱稱和手機號碼只用於這次專題展演的購物示範，展演結束後會刪除。</span>
+                </label>
+                <div class="field-error" id="err-reg-consent"></div>
+
+                <div class="field-error form-error" id="err-register"></div>
+                <button type="submit" class="cta-button">完成註冊</button>
+                <button type="button" class="back-link" onclick="nextStep(1)">返回修改基本資料</button>
+            </form>
+        </div>
+
+        <form id="login-section" class="form-fade hidden" novalidate>
+            <div class="input-group">
+                <label class="field-label" for="login-phone">手機號碼</label>
+                <input type="tel" id="login-phone" placeholder="註冊時的手機號碼" maxlength="10"
+                       inputmode="numeric" autocomplete="tel-national" aria-describedby="err-login-phone">
+                <div class="field-error" id="err-login-phone"></div>
+            </div>
+            <div class="input-group">
+                <label class="field-label" for="login-password">登入密碼</label>
+                <div class="pw-wrap">
+                    <input type="password" id="login-password" placeholder="請輸入密碼"
+                           autocomplete="current-password" aria-describedby="err-login-password">
+                    <button type="button" class="pw-toggle" data-target="login-password" aria-label="顯示密碼"><i class="fas fa-eye"></i></button>
+                </div>
+                <div class="field-error" id="err-login-password"></div>
+            </div>
+            <div class="field-error form-error" id="err-login"></div>
+            <button type="submit" class="cta-button">登入</button>
+        </form>
+    </div>
+</div>
+
+<script src="../static/script.js"></script>
+</body>
+</html>
