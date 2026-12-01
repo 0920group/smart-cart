@@ -28,8 +28,8 @@ Camera frame -> Perception -> PhysicsGuard -> FollowStateMachine -> FollowContro
 Run the scripted demo (no camera, no robot, no ROS2):
 
 ```
-python3 -m follow.pipeline --demo
-python3 -m follow.pipeline --demo-odometry
+BIND_RULE=r0 ENROLL_PHASE=0 python3 -m follow.pipeline --demo
+BIND_RULE=r0 ENROLL_PHASE=0 python3 -m follow.pipeline --demo-odometry
 ```
 
 Run the Wave A test suite (also has no ROS2 dependency):
