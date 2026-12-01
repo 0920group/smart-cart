@@ -83,7 +83,7 @@ tools/robot/session_stop.sh
 不用車、只有錄影檔也能跑同一條管線：
 ```bash
 python3 -m follow.runner --bag <raw.db3> --out-dir out/ --detector <yolo26n-pose.engine>
-python3 -m follow.pipeline --demo            # 不需要相機、模型、ROS
+BIND_RULE=r0 ENROLL_PHASE=0 python3 -m follow.pipeline --demo  # 不需要相機、模型、ROS
 ```
 
 ## 5. 怎麼驗證

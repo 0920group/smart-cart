@@ -246,7 +246,7 @@ More documentation (Chinese):
 - Architecture and known limitations: [docs/follow/README.md](docs/follow/README.md)
 - All parameters: [docs/follow/FLAGS.md](docs/follow/FLAGS.md)
 
-Without the car: `python3 -m follow.pipeline --demo` (no camera, models or ROS needed).
+Without the car: `BIND_RULE=r0 ENROLL_PHASE=0 python3 -m follow.pipeline --demo` (no camera, models or ROS needed).
 
 **Core principle: losing the person is acceptable; following the wrong person is not.** Someone in similar clothes stepping into the original spot, or cutting in quickly, can still cause the car to follow the wrong person.
 

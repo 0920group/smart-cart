@@ -243,7 +243,7 @@ tools/robot/run_profile.sh demo_avoid6_slow     # 展演用的設定（0.10 m/s�
 - 架構與已知限制：[docs/follow/README.md](docs/follow/README.md)
 - 全部參數：[docs/follow/FLAGS.md](docs/follow/FLAGS.md)
 
-不接車也能試：`python3 -m follow.pipeline --demo`（不需要相機、模型或 ROS）。
+不接車也能試：`BIND_RULE=r0 ENROLL_PHASE=0 python3 -m follow.pipeline --demo`（不需要相機、模型或 ROS）。
 
 **核心原則：跟丟可以接受，跟錯人不行。** 衣服相似的人站到原本的位置、或快步切入時，仍然可能跟錯人（見 [docs/follow/README.md](docs/follow/README.md) 第 6 節）。
 
