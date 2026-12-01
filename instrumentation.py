@@ -182,7 +182,7 @@ def warn_if_cpu_only() -> bool:
     print(f"           可用的 provider: {providers}")
     print("           實測差距約 14 倍（CPU 497ms vs GPU 35ms），這批延遲與")
     print("           FPS 數字不能代表實際部署的組態。")
-    print("           正式量測請在 vision 容器內執行，見 docs/measurement_runbook.md。")
+    print("           正式量測請在 vision 容器內執行。")
     print("=" * 70)
     return True
 

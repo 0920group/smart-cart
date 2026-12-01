@@ -25,7 +25,7 @@ max_shift_px 沿用檔案裡原本的值。
     python tools/calibrate_roi.py click --image <AGX_DATA>/roi/ref_<日期>.png --config config.yaml
     python3 tools/calibrate_roi.py set --image <AGX_DATA>/roi/ref_<日期>.png \\
         --rim "x,y; x,y; x,y; x,y" --floor "x,y; x,y; x,y; x,y"
-操作說明見 docs/MEASUREMENT.md「ROI 校正」。
+操作說明見 docs/setup/CALIBRATION.md。
 """
 
 from __future__ import annotations
@@ -251,7 +251,7 @@ def cmd_click(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="籃框／籃底 ROI 點選校正（操作見 docs/MEASUREMENT.md「ROI 校正」）")
+    p = argparse.ArgumentParser(description="籃框／籃底 ROI 點選校正（操作見 docs/setup/CALIBRATION.md）")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     c = sub.add_parser("capture", help="在 AGX 上從相機抓一張空籃子的參考畫面")

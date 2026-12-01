@@ -1,6 +1,6 @@
-"""web link：給網頁（Flask 代理）與 tools/follow_ctl.py 用的跟隨狀態／指令服務（FOLLOW_WEB_LINK，預設關閉）。
+"""web link：給網頁（Flask 代理）用的跟隨狀態／指令服務（FOLLOW_WEB_LINK，預設關閉）。
 
-API v1 的完整規格在 docs/web_link.md。這裡只用 Python 標準函式庫。
+這裡只用 Python 標準函式庫。
 
 執行緒模型（安全規則）：
   - HTTP 由 ThreadingHTTPServer 在 daemon 執行緒處理。HTTP 執行緒只做兩件事：

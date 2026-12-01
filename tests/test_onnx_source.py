@@ -1,6 +1,6 @@
 """main.py 的主幹 ONNX 從 config.yaml 讀，特徵層模型不存在時直接報錯。
 
-原本 main.py 寫死 "dinov2_base.onnx"：只改 config.yaml 的話 evaluate.py 用新模型、
+main.py 不能寫死 "dinov2_base.onnx"：只改 config.yaml 的話評估用新模型、
 現場還是凍結的 DINOv2。另外 ensure_onnx_model() 找不到檔案時會自己匯出一顆
 凍結 DINOv2，有特徵層時那會靜默換掉模型。
 

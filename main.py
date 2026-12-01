@@ -857,7 +857,7 @@ class SmartCartPipeline:
     ) -> Optional[Image.Image]:
         """裁切邏輯在 recognition/crops.py，與評估用的裁切工具共用同一份。
 
-        共用不是為了少寫幾行，是為了讓 evaluate.py 量到的裁切和這裡送進
+        共用不是為了少寫幾行，是為了讓評估工具量到的裁切和這裡送進
         DINOv2 的裁切是同一個東西。
         """
         return crop_object(frame, bbox, mask, padding)
@@ -3155,7 +3155,7 @@ if __name__ == "__main__":
     p.add_argument("--trial-plan",    default="",
                    help="測試場次清單 CSV（量測模式用）")
     p.add_argument("--source-list",   default="",
-                   help="replay 模式：scripts/record_trials.py 產生的 clips.csv。"
+                   help="replay 模式：scripts/record_trials.py 錄出的 clips.csv。"
                         "依序播放每段錄影，場次由片段決定，模型只載入一次")
     p.add_argument("--reset-between-clips", action="store_true",
                    help="replay 時每段之間重置管線狀態。預設不重置，"

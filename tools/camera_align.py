@@ -21,7 +21,7 @@ serve 開 http://<jetson>:8092/ （?mode=edge 預設、blend 半透明疊圖、r
 --ref 可以是圖片或影片（取第一幀）。停止用 Ctrl+C 或 kill <pid>；
 執行期間占著相機，錄影前要先停掉。
 snap 從相機拍一張存起來，當作之後的參考畫面。
-操作說明見 docs/MEASUREMENT.md「相機對位」。
+操作說明見 docs/setup/CALIBRATION.md。
 """
 
 from __future__ import annotations
@@ -272,7 +272,7 @@ def cmd_snap(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="相機對位：參考畫面紅線疊在即時畫面上（操作見 docs/MEASUREMENT.md「相機對位」）")
+    p = argparse.ArgumentParser(description="相機對位：參考畫面紅線疊在即時畫面上（操作見 docs/setup/CALIBRATION.md）")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("serve", "snap"):
         s = sub.add_parser(name, help="開瀏覽器對位畫面" if name == "serve" else "拍一張存成參考畫面")

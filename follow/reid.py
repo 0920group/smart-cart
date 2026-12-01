@@ -62,10 +62,9 @@ def bbox_touches_top(person: Person) -> bool:
 
 
 def orientation(person: Person) -> str:
-    """analysis_g1 的朝向分類：front / back / unknown。
+    """朝向分類：front / back / unknown。
 
     注意這條規則只要 nose > 0.5 就判 front，會把側面算成正面——
-    見 `docs/b0_findings.md` 第 6 節的但書。
     """
     conf = keypoint_conf(person)
     if conf is None:

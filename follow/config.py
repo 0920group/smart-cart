@@ -181,7 +181,7 @@ class Config:
     # --- Control ------------------------------------------------------------
     # 0.22 是車體上限往下留的餘裕：TurtleBot3 Waffle Pi 規格的最高直線速度是
     # 0.26 m/s（ROBOTIS e-Manual），留約 15%。在此之前的 0.6 超過硬體上限
-    # 2.3 倍，重播時線速度有 39% 的幀貼在上限上（docs/b0_findings.md 第 9 節）。
+    # 2.3 倍，重播時線速度有 39% 的幀貼在上限上。
     max_linear_ms: float = field(default_factory=lambda: _env_float("MAX_LINEAR_MS", 0.22))
     # 1.2 已經低於 Waffle Pi 規格的 1.82 rad/s，不動。
     max_angular_rads: float = field(default_factory=lambda: _env_float("MAX_ANGULAR_RADS", 1.2))
@@ -214,7 +214,7 @@ class Config:
     breadcrumb_strict: bool = field(default_factory=lambda: _env_bool("BREADCRUMB_STRICT", False))
     # 紀錄邊跑邊落盤（follow/persist.py，預設關閉）；只影響怎麼寫檔，最後的 per_frame.csv 內容相同。
     persist_logs: bool = field(default_factory=lambda: _env_bool("PERSIST_LOGS", False))
-    # web link：給網頁與 tools/follow_ctl.py 的狀態／指令服務（follow/web_link.py、docs/web_link.md；
+    # web link：給網頁的狀態／指令服務（follow/web_link.py；
     # 預設關閉：關閉時不 import、不開執行緒、不開埠）。綁定位址逗號分隔，只綁內部位址，不對區網開放。
     follow_web_link: bool = field(default_factory=lambda: _env_bool("FOLLOW_WEB_LINK", False))
     follow_web_port: int = field(default_factory=lambda: _env_int("FOLLOW_WEB_PORT", 8765))

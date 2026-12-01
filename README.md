@@ -1,5 +1,7 @@
 # Smart Cart v1 — AI 智慧無人結帳購物車
 
+**中文** | [English](README.en.md)
+
 > 畢業專題的第一個可執行版本，在 NVIDIA Jetson AGX Orin 上執行。
 >
 > - **結帳**：放進籃子的商品由相機辨識，自動加入網頁上的購物車，顧客在網頁上結帳。
@@ -45,7 +47,7 @@
 ### 1-2 下載程式和權重
 
 ```bash
-git clone https://github.com/<帳號>/<repo 名稱>.git smart-cart
+git clone https://github.com/0920group/smart-cart.git smart-cart
 cd smart-cart
 
 # 下載 Release 附件（沒有 gh 指令的話，到 Releases 頁面手動下載這兩個檔案，放到這個目錄）
@@ -261,15 +263,34 @@ tests/                                             單元與流程測試
 
 每個辨識參數的作用寫在 `config.yaml` 的註解裡；相機對位與籃子範圍校正見 [docs/setup/CALIBRATION.md](docs/setup/CALIBRATION.md)。
 
-## 5. 授權
+## 5. 授權與資料來源
 
-本專案以 [AGPL-3.0](LICENSE) 授權。使用的第三方元件：
+Copyright © 2026 0920group
 
-| 元件 | 授權 |
-|---|---|
-| [Ultralytics YOLO](https://github.com/ultralytics/ultralytics)（偵測、姿態模型與訓練框架） | AGPL-3.0 |
-| [DINOv2](https://github.com/facebookresearch/dinov2) | Apache-2.0 |
-| [OSNet / torchreid](https://github.com/KaiyangZhou/deep-person-reid) | MIT；預訓練權重來自 MSMT17 資料集（僅限研究用途） |
-| [librealsense](https://github.com/IntelRealSense/librealsense) | Apache-2.0 |
+本專案採**分層授權**：
 
-用 Ultralytics 訓練、匯出的模型，散布時受 AGPL-3.0 約束。
+| 內容 | 授權 | 能不能商用 |
+|---|---|---|
+| 程式碼、YOLO 模型權重（`models/pt/`、跟隨用的 `yolo26n-pose`） | [AGPL-3.0](LICENSE) | AGPL 允許，但改過的版本（包括架成網路服務）必須公開原始碼 |
+| 商品參考照（`products/`，我們自己拍攝）、文件、特徵層權重、商品特徵庫 | [CC BY-NC-SA 4.0](LICENSE-DATA.md) | **不行，只能用於學術、研究、教育** |
+
+程式碼和 YOLO 權重建立在 Ultralytics（AGPL-3.0）之上，AGPL 不允許再加上非商業限制，所以這兩項維持 AGPL；
+辨識真正依賴的商品參考照、特徵層權重和特徵庫，限非商業使用。詳見 [LICENSE-DATA.md](LICENSE-DATA.md)。
+
+**模型與訓練資料的來源：**
+
+| 項目 | 來源 | 授權／條款 |
+|---|---|---|
+| YOLO 商品與手部分割模型 | 我們自己拍攝、標註的照片，以 [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) 訓練 | AGPL-3.0 |
+| DINOv2-base 主幹 | [facebookresearch/dinov2](https://github.com/facebookresearch/dinov2) | Apache-2.0 |
+| 特徵層訓練資料 | [RPC](https://rpc-dataset.github.io)（194 類） | 學術用途免費，其他用途須聯絡原作者 |
+| 〃 | [Fruits-360](https://github.com/fruits-360)（80 類） | CC BY-SA 4.0（舊版為 MIT） |
+| 〃 | [AI City Challenge 2022 Track 4](https://www.aicitychallenge.org/)（116 類） | 依主辦單位的資料使用條款（研究用途） |
+| 人體關鍵點 `yolo26n-pose` | Ultralytics 官方權重 | AGPL-3.0 |
+| ReID `osnet_x0_25` | [deep-person-reid / torchreid](https://github.com/KaiyangZhou/deep-person-reid)，MSMT17 預訓練 | 程式 MIT；MSMT17 僅限研究用途 |
+| pyrealsense2 | [librealsense](https://github.com/IntelRealSense/librealsense) | Apache-2.0 |
+
+特徵層的訓練資料含「僅限學術用途」的資料集，這也是特徵層權重限非商業使用的原因之一。
+
+商品包裝、商標與品牌名稱屬於各品牌所有者；照片只用於辨識研究，不代表任何品牌授權或背書。
+網頁介面的商品小圖（`static/images/`）版權屬於原權利人，不在上述授權範圍內。

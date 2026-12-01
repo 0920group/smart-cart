@@ -101,7 +101,7 @@ def hand_occlusion(product_mask: np.ndarray, hand_masks: Sequence[np.ndarray]) -
 def footpoint(mask: np.ndarray) -> Optional[Point]:
     """
     mask 最底部那一列的中點 (x, y)。斜俯拍時代表商品的接地點：框的中心會往遠端偏，
-    底緣比較接近實際位置（tools/shot_judge.py 的 anchor 用框的底邊中點，這裡用 mask，
+    底緣比較接近實際位置（用框的底邊中點的話會偏，這裡用 mask，
     不受框的外擴影響）。空 mask 回 None。
     """
     rows = np.flatnonzero(mask.any(axis=1))
