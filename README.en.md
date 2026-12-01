@@ -35,7 +35,7 @@ Disk: about 0.6 GB for the clone plus weights. The first `docker compose build` 
 
 ---
 
-## 1. Checkout cart
+## 1. Self-checkout shopping
 
 ### 1-1 Set up the camera and basket
 
