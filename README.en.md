@@ -1,13 +1,13 @@
-# Smart Cart v1 — AI Self-Checkout Shopping Cart
+# Smart Cart v1 — AI Smart Cart: Self-Checkout + Person Following
 
 [中文](README.md) | **English**
 
-> The first runnable version of our graduation project, running on an NVIDIA Jetson AGX Orin.
+> A shopping cart that checks you out by itself and follows you around. The first runnable version of our graduation project, running on an NVIDIA Jetson AGX Orin.
 >
-> - **Checkout**: a camera recognizes each product placed in the basket and adds it to the shopping cart on a web page; the customer checks out in the browser.
-> - **Follow**: the cart's robot base (TurtleBot3) uses a depth camera to recognize the person who raised a hand and follows them.
+> - **Self-checkout**: a camera recognizes each product placed in the basket and adds it to the shopping cart on a web page; the customer pays in the browser — no cashier needed.
+> - **Person following**: raise your hand and the cart remembers what you look like and follows behind you; it steers around obstacles, and when it is unsure who you are it stops rather than guess.
 >
-> The two pipelines are independent; you can run either one alone. **If you only want the shopping cart, Part 1 is all you need.**
+> Both features share one Jetson and run independently: Part 1 covers checkout, Part 2 covers following.
 
 | What | Where |
 |---|---|
@@ -29,7 +29,7 @@ This is the environment we actually used. **If your versions differ, the TensorR
 | OS | Ubuntu 22.04, JetPack 6 (L4T R36.4.x), TensorRT 10.3.0 |
 | Docker | Docker Engine + Docker Compose v2 + NVIDIA Container Runtime (included in JetPack) |
 | Checkout camera | Logitech StreamCam (USB, 1280×720@30 MJPG). Other UVC cameras work, but the recognition parameters were tuned with this one |
-| Follow (optional) | Intel RealSense D435, TurtleBot3 Waffle Pi (Raspberry Pi, LDS-01 LiDAR), ROS 2 Humble |
+| Follow | Intel RealSense D435, TurtleBot3 Waffle Pi (Raspberry Pi, LDS-01 LiDAR), ROS 2 Humble |
 
 Disk: about 0.6 GB for the clone plus weights. The first `docker compose build` downloads the vision base image (over 10 GB); an NVMe drive is recommended.
 
@@ -189,7 +189,16 @@ SMART_CART_SERVER=http://127.0.0.1:8090 python3 simulate.py   # simulated recogn
 
 ---
 
-## 2. Follow (optional, requires a TurtleBot3)
+## 2. Person following
+
+No need to push the cart: raise your hand so the cart knows you, and it follows behind you — when you stop, it stops.
+
+- **Raise a hand to bind**: stand in front of the car and raise a hand for about 2 seconds; the car locks onto that person. Turn around once in place so it learns both your front and back
+- **Recognizes the person, not the position**: appearance features (ReID) regularly confirm it is still following the same person. After being blocked or leaving the view, the person is re-acquired only when the appearance matches well and is clearly different from bystanders
+- **Obstacle avoidance**: the LiDAR watches the path ahead; the car picks a route that gets around obstacles while keeping the person in view, and when there is no way through it briefly drives blind, then looks for the person again
+- **Safety first**: an independent guard on the car's Raspberry Pi stops the car if the Jetson crashes, the network drops or something is too close. When it cannot tell who is who, it stops: **losing the person is acceptable; following the wrong person is not**
+
+Hardware: Intel RealSense D435 depth camera + TurtleBot3 Waffle Pi (Raspberry Pi, LDS-01 LiDAR), ROS 2 Humble.
 
 The follow pipeline runs directly on the Jetson host, without Docker. Velocity commands go over ROS 2 to the Raspberry Pi on the car, where a guard decides whether to pass them to the motors. **The car moves. Before putting it on the floor, read the safety steps (dry run → wheels off the ground → on a leash) in [docs/car_demo_runbook.md](docs/car_demo_runbook.md) (Chinese).**
 

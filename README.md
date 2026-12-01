@@ -1,13 +1,13 @@
-# Smart Cart v1 — AI 智慧無人結帳購物車
+# Smart Cart v1 — AI 智慧購物車：自動結帳＋自動跟隨
 
 **中文** | [English](README.en.md)
 
-> 畢業專題的第一個可執行版本，在 NVIDIA Jetson AGX Orin 上執行。
+> 一台會自己結帳、也會自己跟著你走的購物車。畢業專題的第一個可執行版本，在 NVIDIA Jetson AGX Orin 上執行。
 >
-> - **結帳**：放進籃子的商品由相機辨識，自動加入網頁上的購物車，顧客在網頁上結帳。
-> - **跟隨**：購物車底盤（TurtleBot3）用深度相機認出舉手的人，跟在他後面。
+> - **自動結帳**：放進籃子的商品由相機辨識，自動加入網頁上的購物車，顧客在網頁上直接結帳，不用收銀員。
+> - **自動跟隨**：顧客舉手，購物車就記住他的樣子，跟在他身後走；途中遇到障礙會繞開，認不準是誰就寧可停下來。
 >
-> 兩條管線互相獨立，可以只跑其中一條。**只想用購物車的話，看第 1 部分就好。**
+> 兩項功能共用同一台 Jetson，各自獨立運作：第 1 部分是結帳，第 2 部分是跟隨。
 
 | 內容 | 位置 |
 |---|---|
@@ -26,7 +26,7 @@
 | 系統 | Ubuntu 22.04、JetPack 6（L4T R36.4.x）、TensorRT 10.3.0 |
 | Docker | Docker Engine＋Docker Compose v2＋NVIDIA Container Runtime（JetPack 內附） |
 | 結帳相機 | Logitech StreamCam（USB，1280×720@30 MJPG）。其他 UVC 相機也能用，但辨識參數是用這台校正的 |
-| 跟隨（選用） | Intel RealSense D435、TurtleBot3 Waffle Pi（樹莓派、LDS-01 光達）、ROS 2 Humble |
+| 跟隨 | Intel RealSense D435、TurtleBot3 Waffle Pi（樹莓派、LDS-01 光達）、ROS 2 Humble |
 
 磁碟：clone 加上權重約 0.6 GB。第一次 `docker compose build` 會下載 vision 的 base image，大小在 10 GB 以上，建議放在 NVMe。
 
@@ -186,7 +186,16 @@ SMART_CART_SERVER=http://127.0.0.1:8090 python3 simulate.py   # 模擬辨識訊�
 
 ---
 
-## 2. 跟隨（選用，需要 TurtleBot3）
+## 2. 自動跟隨
+
+顧客不用推車：舉手讓購物車認得你，它就會跟在你身後，你停它就停。
+
+- **舉手綁定**：站在車前舉手約 2 秒，車子鎖定這個人；原地轉一圈，記下正面和背面的樣子
+- **認人，不是認位置**：用外觀特徵（ReID）定期核對跟的還是不是同一個人；被擋住或走出畫面之後，要外觀夠像、而且和旁人分得開才會重新認回
+- **避障**：用光達看前方，遇到障礙物會選一條繞得過去、又能繼續看到人的路線；真的沒路時短暫盲繞，再回頭找人
+- **安全優先**：車上的樹莓派有獨立的護欄程式，Jetson 當機、網路斷線或前方太近時直接停車；分不清是誰時寧可停下，**跟丟可以接受，跟錯人不行**
+
+硬體：Intel RealSense D435 深度相機＋TurtleBot3 Waffle Pi（樹莓派、LDS-01 光達），ROS 2 Humble。
 
 跟隨管線直接在 Jetson 宿主機上跑，不用 Docker。速度指令經 ROS 2 送到車上的樹莓派，由樹莓派上的護欄決定要不要轉給馬達。**車子會動。上地面之前，先讀完 [docs/car_demo_runbook.md](docs/car_demo_runbook.md) 的安全步驟（空跑 → 吊輪 → 牽繩）。**
 
